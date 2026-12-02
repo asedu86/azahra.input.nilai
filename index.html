@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Tautan Sekolah - Smart Link Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        lavender: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            200: '#ddd6fe',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                        },
+                        mint: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 25px -5px rgba(124, 58, 237, 0.08), 0 8px 10px -6px rgba(16, 185, 129, 0.05)',
+                        'card': '0 4px 15px -3px rgba(0, 0, 0, 0.04), 0 2px 6px -2px rgba(0, 0, 0, 0.02)',
+                        'phone': '0 25px 50px -12px rgba(91, 33, 182, 0.18)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Kustomisasi Scrollbar Halus */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, 0.25);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(139, 92, 246, 0.45);
+        }
+
+        /* Background Halaman Luar (Desktop View) */
+        body {
+            background: radial-gradient(circle at 15% 15%, #ede9fe 0%, #f5f3ff 35%, #ecfdf5 75%, #d1fae5 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Bingkai Rasio 9:16 Responsif */
+        .app-shell {
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        @media (min-width: 640px) {
+            .app-shell {
+                width: 412px;
+                height: 732px;
+                max-height: 92vh;
+                min-height: 680px;
+                aspect-ratio: 9 / 16;
+                border-radius: 2.25rem;
+            }
+        }
+
+        /* Animasi Transisi Halus */
+        .fade-in {
+            animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-up {
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(100%); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center sm:p-4 antialiased text-slate-800 selection:bg-violet-200 selection:text-violet-900">
+
+    <!-- Container Utama Rasio 9:16 -->
+    <main id="appContainer" class="app-shell relative bg-gradient-to-b from-violet-50 via-white to-emerald-50/70 sm:border-[6px] sm:border-white sm:shadow-phone flex flex-col overflow-hidden">
+
+        <!-- Dekorasi Cahaya Latar (Ambient Glow) -->
+        <div class="pointer-events-none absolute -top-24 -left-24 w-64 h-64 rounded-full bg-violet-300/30 blur-3xl"></div>
+        <div class="pointer-events-none absolute top-32 -right-24 w-64 h-64 rounded-full bg-emerald-300/30 blur-3xl"></div>
+
+        <!-- ========================================================= -->
+        <!-- 1. TAMPILAN UTAMA (DASHBOARD LINK PORTAL)                 -->
+        <!-- ========================================================= -->
+        <section id="dashboardView" class="relative z-10 flex flex-col h-full w-full overflow-hidden">
+            
+            <!-- Header Atas Cerah: Identitas Sekolah & Tombol Pensil Admin -->
+            <header class="px-5 pt-5 pb-4 bg-gradient-to-br from-violet-600 via-purple-600 to-emerald-500 text-white rounded-b-[2rem] shadow-soft shrink-0 relative overflow-hidden">
+                <!-- Pola Lingkaran Dekoratif Header -->
+                <div class="pointer-events-none absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10"></div>
+                <div class="pointer-events-none absolute left-10 -bottom-12 w-32 h-32 rounded-full bg-emerald-300/20"></div>
+
+                <!-- Baris Atas: Badge Status & Tombol Pensil (Admin) -->
+                <div class="flex items-center justify-between mb-3.5 relative z-10">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-white/20 backdrop-blur-md text-white border border-white/25">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+                        Portal Digital
+                    </span>
+
+                    <!-- Tombol Simbol Pensil untuk Masuk Menu Admin -->
+                    <button id="openAdminBtn" type="button" title="Masuk Mode Admin" aria-label="Masuk Mode Admin"
+                        class="group flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 hover:bg-white text-white hover:text-violet-700 backdrop-blur-md border border-white/30 transition-all duration-200 active:scale-95 shadow-sm">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5 transition-transform group-hover:rotate-12"></i>
+                        <span class="text-xs font-semibold">Admin</span>
+                    </button>
+                </div>
+
+                <!-- Profil Sekolah: Logo + Nama Sekolah + Subjudul Informasi -->
+                <div class="flex items-center gap-3.5 relative z-10">
+                    <div class="w-14 h-14 rounded-2xl bg-white p-1.5 shadow-md shrink-0 flex items-center justify-center overflow-hidden border-2 border-white/80">
+                        <img id="displayLogo" src="" alt="Logo Sekolah" class="w-full h-full object-contain rounded-xl hidden">
+                        <div id="defaultLogoIcon" class="w-full h-full rounded-xl bg-gradient-to-br from-violet-100 to-emerald-100 flex items-center justify-center text-violet-600">
+                            <i data-lucide="graduation-cap" class="w-7 h-7"></i>
+                        </div>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h1 id="displaySchoolName" class="font-display font-extrabold text-lg leading-tight tracking-tight text-white line-clamp-2">
+                            SMA Nusantara Cendekia
+                        </h1>
+                        <p id="displaySchoolSubtitle" class="text-xs text-violet-100 font-medium mt-0.5 line-clamp-1">
+                            Informasi
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Kartu Catatan (Banner Ringkas) -->
+                <div id="appNoteBox" class="mt-3.5 p-3 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 relative z-10">
+                    <div class="flex items-start gap-2.5">
+                        <div class="p-1.5 rounded-xl bg-emerald-400/25 text-emerald-100 shrink-0 mt-0.5">
+                            <i data-lucide="megaphone" class="w-3.5 h-3.5"></i>
+                        </div>
+                        <p id="displayAppInfo" class="text-xs leading-relaxed text-white/95 font-normal">
+                            Selamat datang di Pusat Tautan Digital Sekolah. Silakan pilih menu layanan di bawah ini untuk mengakses sistem akademik dan administrasi.
+                        </p>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Bar Pencarian & Statistik Ringkas -->
+            <div class="px-5 pt-3.5 pb-1.5 shrink-0">
+                <div class="flex items-center gap-2">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input id="searchMenuInput" type="text" placeholder="Cari menu..."
+                            class="w-full pl-9 pr-8 py-2 text-xs bg-white border border-violet-100 rounded-2xl shadow-card focus:outline-none focus:ring-2 focus:ring-violet-400/50 focus:border-violet-300 placeholder:text-slate-400 transition-all">
+                        <button id="clearSearchBtn" type="button" aria-label="Hapus pencarian"
+                            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <div class="px-3 py-2 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-card" title="Total Menu Aktif">
+                        <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-emerald-600"></i>
+                        <span id="menuCountBadge">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Area Utama: Grid Menu Dashboard -->
+            <div class="flex-1 overflow-y-auto px-5 pt-2 pb-6">
+                <!-- Grid Kartu Link (2 Kolom) -->
+                <div id="menuGrid" class="grid grid-cols-2 gap-3">
+                    <!-- Kartu menu dirender melalui JavaScript -->
+                </div>
+
+                <!-- Empty State jika pencarian tidak ditemukan atau menu kosong -->
+                <div id="emptyDashboardState" class="hidden flex-col items-center justify-center text-center py-10 px-4 bg-white/70 rounded-3xl border border-dashed border-violet-200 mt-2">
+                    <div class="w-12 h-12 rounded-2xl bg-violet-100 text-violet-500 flex items-center justify-center mb-2.5">
+                        <i data-lucide="folder-search" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-sm text-slate-700">Menu Tidak Ditemukan</h3>
+                    <p class="text-xs text-slate-500 mt-1">Coba kata kunci lain atau tambahkan menu baru melalui ikon pensil di kanan atas.</p>
+                </div>
+            </div>
+
+            <!-- Footer Ringkas -->
+            <footer class="px-5 py-2.5 bg-white/80 backdrop-blur-md border-t border-violet-100/80 text-center shrink-0">
+                <p class="text-[11px] text-slate-500 font-medium">
+                    &copy; <span id="currentYear"></span> <span id="footerSchoolName" class="text-violet-700 font-semibold">SMA Nusantara Cendekia</span>
+                </p>
+            </footer>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2. MODAL VERIFIKASI PIN ADMIN                             -->
+        <!-- ========================================================= -->
+        <div id="pinModal" class="hidden absolute inset-0 z-30 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-5">
+            <div class="bg-white w-full max-w-[330px] rounded-3xl p-6 shadow-2xl border border-violet-100 fade-in">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-100 to-emerald-100 text-violet-600 flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-6 h-6"></i>
+                    </div>
+                    <button id="closePinModalBtn" type="button" aria-label="Tutup modal PIN"
+                        class="p-2 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <h3 class="font-display font-extrabold text-base text-slate-800">Akses Mode Admin</h3>
+                <p class="text-xs text-slate-500 mt-1">
+                    Masukkan PIN Admin untuk mengubah identitas sekolah dan mengelola tautan.
+                </p>
+
+                <form id="pinForm" class="mt-4 space-y-3">
+                    <div>
+                        <div class="relative">
+                            <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••"
+                                class="w-full text-center tracking-[0.5em] font-bold text-lg py-2.5 pl-10 pr-10 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white transition-all">
+                            <button id="togglePinModalVisibilityBtn" type="button" aria-label="Tampilkan atau sembunyikan PIN"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-xl text-slate-400 hover:text-violet-600 hover:bg-violet-50 transition-colors">
+                                <i id="togglePinModalIcon" data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <p id="pinErrorText" class="hidden text-[11px] text-rose-500 font-medium mt-1.5 text-center">PIN yang Anda masukkan salah.</p>
+                    </div>
+                    <div class="flex gap-2 pt-1">
+                        <button type="button" id="cancelPinBtn" class="flex-1 py-2.5 px-4 rounded-2xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">
+                            Batal
+                        </button>
+                        <button type="submit" class="flex-1 py-2.5 px-4 rounded-2xl text-xs font-semibold text-white bg-gradient-to-r from-violet-600 to-emerald-500 hover:opacity-95 shadow-md shadow-violet-200 transition-all">
+                            Masuk
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 3. PANEL MENU ADMIN (SLIDE-IN FULL VIEW)                  -->
+        <!-- ========================================================= -->
+        <section id="adminView" class="hidden absolute inset-0 z-20 bg-slate-50 flex flex-col h-full w-full overflow-hidden fade-in">
+            
+            <!-- Header Admin -->
+            <header class="px-5 py-4 bg-white border-b border-violet-100 flex items-center justify-between shrink-0 shadow-xs">
+                <div class="flex items-center gap-2.5">
+                    <button id="backToDashboardBtn" type="button"
+                        class="p-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 transition-colors active:scale-95" title="Kembali ke Dashboard">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    </button>
+                    <div>
+                        <h2 class="font-display font-extrabold text-sm text-slate-800 leading-tight">Panel Admin</h2>
+                        <p class="text-[11px] text-slate-500">Kelola Identitas & Menu Link</p>
+                    </div>
+                </div>
+
+                <!-- Tombol "+" Utama untuk Menambah Menu -->
+                <button id="openAddMenuModalBtn" type="button"
+                    class="flex items-center gap-1.5 py-2 px-3.5 rounded-xl bg-gradient-to-r from-violet-600 to-emerald-500 text-white text-xs font-bold shadow-md shadow-violet-200 hover:shadow-lg transition-all active:scale-95">
+                    <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                    <span>Menu</span>
+                </button>
+            </header>
+
+            <!-- Konten Admin yang Dapat Di-scroll -->
+            <div class="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+
+                <!-- BAGIAN A: PENGATURAN IDENTITAS -->
+                <div class="bg-white rounded-3xl p-4 shadow-card border border-violet-100/80">
+                    <div class="flex items-center gap-2 mb-3.5 pb-2.5 border-b border-slate-100">
+                        <div class="p-1.5 rounded-xl bg-violet-100 text-violet-600">
+                            <i data-lucide="school" class="w-4 h-4"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xs uppercase tracking-wider text-slate-700">Identitas</h3>
+                    </div>
+
+                    <form id="identityForm" class="space-y-3.5">
+                        <!-- Input Logo Sekolah -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Logo Sekolah</label>
+                            <div class="flex items-center gap-3">
+                                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-50 to-emerald-50 border-2 border-dashed border-violet-200 flex items-center justify-center overflow-hidden shrink-0 relative">
+                                    <img id="adminLogoPreview" src="" alt="Preview Logo" class="w-full h-full object-contain p-1 hidden">
+                                    <i id="adminLogoPlaceholder" data-lucide="image-plus" class="w-6 h-6 text-violet-400"></i>
+                                </div>
+                                <div class="flex-1 space-y-1.5 min-w-0">
+                                    <div class="flex gap-1.5">
+                                        <label for="logoFileInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-semibold transition-colors">
+                                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                            <span>Unggah File</span>
+                                        </label>
+                                        <input id="logoFileInput" type="file" accept="image/*" class="hidden">
+
+                                        <button id="removeLogoBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition-colors">
+                                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
+                                    <input id="logoUrlInput" type="url" placeholder="Atau tempel URL logo (https://...)"
+                                        class="w-full px-3 py-1.5 text-[11px] bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-400/50">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Input Nama Sekolah -->
+                        <div>
+                            <label for="schoolNameInput" class="block text-xs font-semibold text-slate-700 mb-1">Nama Sekolah</label>
+                            <input id="schoolNameInput" type="text" required placeholder="Contoh: SMA Negeri 1 Harapan Bangsa"
+                                class="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white transition-all">
+                        </div>
+
+                        <!-- Input Informasi (Subjudul di bawah Nama Sekolah) -->
+                        <div>
+                            <label for="schoolSubtitleInput" class="block text-xs font-semibold text-slate-700 mb-1">Informasi</label>
+                            <input id="schoolSubtitleInput" type="text" placeholder="Contoh: Informasi"
+                                class="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white transition-all">
+                        </div>
+
+                        <!-- Input Tahun Pembuatan / Tahun Ajaran -->
+                        <div>
+                            <label for="schoolYearInput" class="block text-xs font-semibold text-slate-700 mb-1">Tahun</label>
+                            <input id="schoolYearInput" type="text" maxlength="15" required placeholder="Contoh: 2026"
+                                class="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white transition-all">
+                        </div>
+
+                        <!-- Input Catatan -->
+                        <div>
+                            <label for="appInfoInput" class="block text-xs font-semibold text-slate-700 mb-1">Catatan</label>
+                            <textarea id="appInfoInput" rows="3" placeholder="Tulis catatan singkat yang muncul di dashboard utama..."
+                                class="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white transition-all resize-none"></textarea>
+                        </div>
+
+                        <!-- Tombol Simpan Pengaturan Identitas -->
+                        <button type="submit"
+                            class="w-full py-2.5 px-4 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-sm shadow-violet-200 transition-all flex items-center justify-center gap-2 active:scale-[0.99]">
+                            <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                            <span>Simpan Pengaturan Identitas</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- BAGIAN B: MANAJEMEN MENU LINK -->
+                <div class="bg-white rounded-3xl p-4 shadow-card border border-emerald-100/80">
+                    <div class="flex items-center justify-between mb-3.5 pb-2.5 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <div class="p-1.5 rounded-xl bg-emerald-100 text-emerald-600">
+                                <i data-lucide="link" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-xs uppercase tracking-wider text-slate-700">Daftar Menu</h3>
+                                <p class="text-[10px] text-slate-400">Kelola tombol menu di dashboard</p>
+                            </div>
+                        </div>
+
+                        <!-- Tombol Simbol + Kedua di Header List -->
+                        <button id="addMenuInlineBtn" type="button" title="Tambah Menu Baru" aria-label="Tambah Menu Baru"
+                            class="w-8 h-8 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center shadow-sm shadow-emerald-200 transition-all active:scale-95">
+                            <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                        </button>
+                    </div>
+
+                    <!-- Daftar Menu di Admin -->
+                    <div id="adminMenuList" class="space-y-2.5">
+                        <!-- Item menu dirender melalui JavaScript -->
+                    </div>
+
+                    <div id="emptyAdminListState" class="hidden text-center py-6 px-3 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                        <p class="text-xs text-slate-500">Belum ada menu tautan. Tekan tombol <strong>+</strong> untuk menambahkan.</p>
+                    </div>
+                </div>
+
+                <!-- BAGIAN C: CADANGKAN & PULIHKAN DATA (EKSPOR / IMPOR JSON) + PENGATURAN PIN -->
+                <div class="bg-white rounded-3xl p-4 shadow-card border border-slate-200/70 space-y-3">
+                    <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
+                        <div class="p-1.5 rounded-xl bg-slate-100 text-slate-600">
+                            <i data-lucide="database-backup" class="w-4 h-4"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xs uppercase tracking-wider text-slate-700">Cadangkan & Keamanan</h3>
+                    </div>
+
+                    <!-- Ubah PIN -->
+                    <div>
+                        <label for="newPinInput" class="block text-[11px] font-semibold text-slate-600 mb-1">PIN Keamanan Admin</label>
+                        <div class="flex items-center gap-2">
+                            <div class="relative flex-1">
+                                <input id="newPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN Admin Baru"
+                                    class="w-full pl-3 pr-9 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-400">
+                                <button id="toggleNewPinVisibilityBtn" type="button" aria-label="Tampilkan atau sembunyikan PIN baru"
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-violet-600 hover:bg-violet-50 transition-colors">
+                                    <i id="toggleNewPinIcon" data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                            <button id="savePinBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition-colors shrink-0">
+                                Ubah PIN
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ekspor & Impor JSON -->
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="exportJsonBtn" type="button"
+                            class="py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>Ekspor JSON</span>
+                        </button>
+
+                        <label for="importJsonInput"
+                            class="cursor-pointer py-2 px-3 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                            <span>Impor JSON</span>
+                        </label>
+                        <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden">
+                    </div>
+
+                    <button id="resetDefaultBtn" type="button"
+                        class="w-full py-2 px-3 rounded-xl text-[11px] font-medium text-rose-600 hover:bg-rose-50 transition-colors">
+                        Reset ke Pengaturan Awal Bawaan
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 4. MODAL TAMBAH / EDIT MENU LINK                          -->
+        <!-- ========================================================= -->
+        <div id="menuFormModal" class="hidden absolute inset-0 z-30 bg-slate-900/40 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+            <div class="bg-white w-full rounded-t-[2rem] sm:rounded-3xl p-5 shadow-2xl border border-violet-100 slide-up max-h-[90%] overflow-y-auto">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-100 to-emerald-100 text-violet-600 flex items-center justify-center">
+                            <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                        </div>
+                        <h3 id="menuModalTitle" class="font-display font-extrabold text-sm text-slate-800">Tambah Menu Baru</h3>
+                    </div>
+                    <button id="closeMenuModalBtn" type="button" aria-label="Tutup modal menu"
+                        class="p-2 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <form id="menuItemForm" class="space-y-3.5">
+                    <input type="hidden" id="editMenuId">
+
+                    <!-- Nama Menu -->
+                    <div>
+                        <label for="menuTitleInput" class="block text-xs font-semibold text-slate-700 mb-1">Nama Menu <span class="text-rose-500">*</span></label>
+                        <input id="menuTitleInput" type="text" required placeholder="Contoh: E-Learning Siswa"
+                            class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white">
+                    </div>
+
+                    <!-- Link URL -->
+                    <div>
+                        <label for="menuUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">Tautan / Link URL <span class="text-rose-500">*</span></label>
+                        <input id="menuUrlInput" type="text" required placeholder="Contoh: elearning.sekolah.sch.id"
+                            class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white">
+                        <p class="text-[10px] text-slate-400 mt-1">Otomatis menambahkan <code class="text-violet-600">https://</code> jika belum ditulis.</p>
+                    </div>
+
+                    <!-- Subjudul / Keterangan Singkat (Opsional) -->
+                    <div>
+                        <label for="menuSubtitleInput" class="block text-xs font-semibold text-slate-700 mb-1">Subjudul Singkat (Opsional)</label>
+                        <input id="menuSubtitleInput" type="text" maxlength="32" placeholder="Contoh: Materi & Tugas Online"
+                            class="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white">
+                    </div>
+
+                    <!-- Pilihan Warna Kartu -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Warna Aksen Kartu</label>
+                        <div id="colorPickerGroup" class="grid grid-cols-5 gap-2">
+                            <!-- Opsi warna dirender JS -->
+                        </div>
+                    </div>
+
+                    <!-- Pilihan Ikon Kartu -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Ikon Menu</label>
+                        <div id="iconPickerGroup" class="grid grid-cols-6 gap-2 max-h-32 overflow-y-auto p-1.5 bg-slate-50 rounded-2xl border border-slate-100">
+                            <!-- Opsi ikon dirender JS -->
+                        </div>
+                    </div>
+
+                    <!-- Tombol Simpan Menu -->
+                    <div class="flex gap-2 pt-2">
+                        <button type="button" id="cancelMenuModalBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition-colors">
+                            Batal
+                        </button>
+                        <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-emerald-500 text-white text-xs font-bold shadow-md shadow-violet-200 hover:opacity-95 transition-all">
+                            Simpan Menu
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 5. MODAL KONFIRMASI KUSTOM (PENGGANTI confirm())          -->
+        <!-- ========================================================= -->
+        <div id="confirmModal" class="hidden absolute inset-0 z-40 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-5">
+            <div class="bg-white w-full max-w-[310px] rounded-3xl p-5 shadow-2xl border border-slate-100 fade-in text-center">
+                <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <h4 id="confirmTitle" class="font-display font-extrabold text-sm text-slate-800">Konfirmasi Hapus</h4>
+                <p id="confirmMessage" class="text-xs text-slate-500 mt-1.5 leading-relaxed">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+                <div class="flex gap-2 mt-5">
+                    <button id="confirmCancelBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition-colors">
+                        Batal
+                    </button>
+                    <button id="confirmOkBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition-colors">
+                        Ya, Lanjutkan
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 6. TOAST NOTIFICATION (PENGGANTI alert())                 -->
+        <!-- ========================================================= -->
+        <div id="toastContainer" class="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[360px] flex flex-col gap-2"></div>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- LOGIKA JAVASCRIPT APLIKASI                                -->
+    <!-- ========================================================= -->
+    <script>
+        (function () {
+            'use strict';
+
+            // Kunci Penyimpanan LocalStorage
+            const STORAGE_KEY = 'smart_school_link_portal_v1';
+
+            // Pilihan Tema Warna Cerah untuk Kartu Menu
+            const COLOR_THEMES = [
+                {
+                    id: 'violet',
+                    label: 'Ungu',
+                    cardBg: 'bg-gradient-to-br from-white to-violet-50/90 hover:to-violet-100/80',
+                    border: 'border-violet-200/80 hover:border-violet-400',
+                    iconBg: 'bg-gradient-to-br from-violet-500 to-purple-600 text-white',
+                    badgeBg: 'bg-violet-100 text-violet-700',
+                    swatch: 'bg-violet-500'
+                },
+                {
+                    id: 'mint',
+                    label: 'Mint',
+                    cardBg: 'bg-gradient-to-br from-white to-emerald-50/90 hover:to-emerald-100/80',
+                    border: 'border-emerald-200/80 hover:border-emerald-400',
+                    iconBg: 'bg-gradient-to-br from-emerald-400 to-teal-500 text-white',
+                    badgeBg: 'bg-emerald-100 text-emerald-700',
+                    swatch: 'bg-emerald-500'
+                },
+                {
+                    id: 'sky',
+                    label: 'Biru',
+                    cardBg: 'bg-gradient-to-br from-white to-sky-50/90 hover:to-sky-100/80',
+                    border: 'border-sky-200/80 hover:border-sky-400',
+                    iconBg: 'bg-gradient-to-br from-sky-400 to-blue-500 text-white',
+                    badgeBg: 'bg-sky-100 text-sky-700',
+                    swatch: 'bg-sky-500'
+                },
+                {
+                    id: 'amber',
+                    label: 'Kuning',
+                    cardBg: 'bg-gradient-to-br from-white to-amber-50/90 hover:to-amber-100/80',
+                    border: 'border-amber-200/80 hover:border-amber-400',
+                    iconBg: 'bg-gradient-to-br from-amber-400 to-orange-500 text-white',
+                    badgeBg: 'bg-amber-100 text-amber-700',
+                    swatch: 'bg-amber-400'
+                },
+                {
+                    id: 'rose',
+                    label: 'Pink',
+                    cardBg: 'bg-gradient-to-br from-white to-rose-50/90 hover:to-rose-100/80',
+                    border: 'border-rose-200/80 hover:border-rose-400',
+                    iconBg: 'bg-gradient-to-br from-rose-400 to-pink-500 text-white',
+                    badgeBg: 'bg-rose-100 text-rose-700',
+                    swatch: 'bg-rose-400'
+                }
+            ];
+
+            // Daftar Ikon Lucide yang Tersedia
+            const AVAILABLE_ICONS = [
+                'book-open', 'graduation-cap', 'clipboard-check', 'calendar-days',
+                'users', 'library', 'laptop', 'file-spreadsheet',
+                'award', 'globe', 'message-square', 'folder-open',
+                'newspaper', 'bell', 'compass', 'bookmark',
+                'credit-card', 'shield'
+            ];
+
+            // Data Bawaan Awal (Default)
+            const DEFAULT_DATA = {
+                schoolName: 'SMA Nusantara Cendekia',
+                schoolSubtitle: 'Informasi',
+                schoolYear: '2026',
+                logoData: '',
+                appInfo: 'Selamat datang di Pusat Tautan Digital Sekolah. Pilih menu di bawah ini untuk mengakses layanan akademik & administrasi.',
+                adminPin: '1234',
+                menus: [
+                    {
+                        id: 'menu-1',
+                        title: 'E-Learning',
+                        subtitle: 'Kelas & Materi',
+                        url: 'https://belajar.kemdikbud.go.id',
+                        color: 'violet',
+                        icon: 'laptop'
+                    },
+                    {
+                        id: 'menu-2',
+                        title: 'E-Rapor',
+                        subtitle: 'Nilai Semester',
+                        url: 'https://dapo.kemdikbud.go.id',
+                        color: 'mint',
+                        icon: 'file-spreadsheet'
+                    },
+                    {
+                        id: 'menu-3',
+                        title: 'Presensi Online',
+                        subtitle: 'Absensi Harian',
+                        url: 'https://www.google.com',
+                        color: 'sky',
+                        icon: 'clipboard-check'
+                    },
+                    {
+                        id: 'menu-4',
+                        title: 'Perpustakaan',
+                        subtitle: 'Koleksi Buku Digital',
+                        url: 'https://budi.kemdikbud.go.id',
+                        color: 'amber',
+                        icon: 'library'
+                    },
+                    {
+                        id: 'menu-5',
+                        title: 'Info PPDB',
+                        subtitle: 'Penerimaan Siswa',
+                        url: 'https://nisn.data.kemdikbud.go.id',
+                        color: 'rose',
+                        icon: 'users'
+                    },
+                    {
+                        id: 'menu-6',
+                        title: 'Kalender Akademik',
+                        subtitle: 'Agenda Sekolah',
+                        url: 'https://calendar.google.com',
+                        color: 'violet',
+                        icon: 'calendar-days'
+                    }
+                ]
+            };
+
+            // State Aplikasi
+            let appState = loadState();
+            let searchQuery = '';
+            let selectedColor = 'violet';
+            let selectedIcon = 'book-open';
+            let confirmCallback = null;
+
+            // Referensi Elemen DOM
+            const els = {
+                // Dashboard
+                displayLogo: document.getElementById('displayLogo'),
+                defaultLogoIcon: document.getElementById('defaultLogoIcon'),
+                displaySchoolName: document.getElementById('displaySchoolName'),
+                displaySchoolSubtitle: document.getElementById('displaySchoolSubtitle'),
+                appNoteBox: document.getElementById('appNoteBox'),
+                displayAppInfo: document.getElementById('displayAppInfo'),
+                footerSchoolName: document.getElementById('footerSchoolName'),
+                currentYear: document.getElementById('currentYear'),
+                searchMenuInput: document.getElementById('searchMenuInput'),
+                clearSearchBtn: document.getElementById('clearSearchBtn'),
+                menuCountBadge: document.getElementById('menuCountBadge'),
+                menuGrid: document.getElementById('menuGrid'),
+                emptyDashboardState: document.getElementById('emptyDashboardState'),
+                openAdminBtn: document.getElementById('openAdminBtn'),
+
+                // Modal PIN
+                pinModal: document.getElementById('pinModal'),
+                pinForm: document.getElementById('pinForm'),
+                pinInput: document.getElementById('pinInput'),
+                togglePinModalVisibilityBtn: document.getElementById('togglePinModalVisibilityBtn'),
+                togglePinModalIcon: document.getElementById('togglePinModalIcon'),
+                pinErrorText: document.getElementById('pinErrorText'),
+                closePinModalBtn: document.getElementById('closePinModalBtn'),
+                cancelPinBtn: document.getElementById('cancelPinBtn'),
+
+                // Panel Admin
+                adminView: document.getElementById('adminView'),
+                backToDashboardBtn: document.getElementById('backToDashboardBtn'),
+                openAddMenuModalBtn: document.getElementById('openAddMenuModalBtn'),
+                addMenuInlineBtn: document.getElementById('addMenuInlineBtn'),
+                identityForm: document.getElementById('identityForm'),
+                logoFileInput: document.getElementById('logoFileInput'),
+                logoUrlInput: document.getElementById('logoUrlInput'),
+                removeLogoBtn: document.getElementById('removeLogoBtn'),
+                adminLogoPreview: document.getElementById('adminLogoPreview'),
+                adminLogoPlaceholder: document.getElementById('adminLogoPlaceholder'),
+                schoolNameInput: document.getElementById('schoolNameInput'),
+                schoolSubtitleInput: document.getElementById('schoolSubtitleInput'),
+                schoolYearInput: document.getElementById('schoolYearInput'),
+                appInfoInput: document.getElementById('appInfoInput'),
+                adminMenuList: document.getElementById('adminMenuList'),
+                emptyAdminListState: document.getElementById('emptyAdminListState'),
+                newPinInput: document.getElementById('newPinInput'),
+                toggleNewPinVisibilityBtn: document.getElementById('toggleNewPinVisibilityBtn'),
+                toggleNewPinIcon: document.getElementById('toggleNewPinIcon'),
+                savePinBtn: document.getElementById('savePinBtn'),
+                exportJsonBtn: document.getElementById('exportJsonBtn'),
+                importJsonInput: document.getElementById('importJsonInput'),
+                resetDefaultBtn: document.getElementById('resetDefaultBtn'),
+
+                // Modal Menu Form
+                menuFormModal: document.getElementById('menuFormModal'),
+                menuModalTitle: document.getElementById('menuModalTitle'),
+                menuItemForm: document.getElementById('menuItemForm'),
+                editMenuId: document.getElementById('editMenuId'),
+                menuTitleInput: document.getElementById('menuTitleInput'),
+                menuUrlInput: document.getElementById('menuUrlInput'),
+                menuSubtitleInput: document.getElementById('menuSubtitleInput'),
+                colorPickerGroup: document.getElementById('colorPickerGroup'),
+                iconPickerGroup: document.getElementById('iconPickerGroup'),
+                closeMenuModalBtn: document.getElementById('closeMenuModalBtn'),
+                cancelMenuModalBtn: document.getElementById('cancelMenuModalBtn'),
+
+                // Modal Konfirmasi & Toast
+                confirmModal: document.getElementById('confirmModal'),
+                confirmTitle: document.getElementById('confirmTitle'),
+                confirmMessage: document.getElementById('confirmMessage'),
+                confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+                confirmOkBtn: document.getElementById('confirmOkBtn'),
+                toastContainer: document.getElementById('toastContainer')
+            };
+
+            // Muat State dari LocalStorage dengan Penanganan Error
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return structuredClone(DEFAULT_DATA);
+                    const parsed = JSON.parse(raw);
+                    return {
+                        schoolName: parsed.schoolName || DEFAULT_DATA.schoolName,
+                        schoolSubtitle: parsed.schoolSubtitle !== undefined ? parsed.schoolSubtitle : DEFAULT_DATA.schoolSubtitle,
+                        schoolYear: parsed.schoolYear || DEFAULT_DATA.schoolYear,
+                        logoData: parsed.logoData || '',
+                        appInfo: parsed.appInfo !== undefined ? parsed.appInfo : DEFAULT_DATA.appInfo,
+                        adminPin: parsed.adminPin || '1234',
+                        menus: Array.isArray(parsed.menus) ? parsed.menus : structuredClone(DEFAULT_DATA.menus)
+                    };
+                } catch (err) {
+                    console.error('Gagal memuat data:', err);
+                    return structuredClone(DEFAULT_DATA);
+                }
+            }
+
+            // Simpan State ke LocalStorage
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                } catch (err) {
+                    showToast('Penyimpanan penuh. Gunakan gambar logo yang lebih kecil atau URL.', 'error');
+                }
+            }
+
+            // Normalisasi URL agar valid saat dibuka
+            function normalizeUrl(url) {
+                const trimmed = url.trim();
+                if (!trimmed) return '#';
+                if (/^https?:\/\//i.test(trimmed)) return trimmed;
+                return 'https://' + trimmed;
+            }
+
+            // Notifikasi Toast (Pengganti alert())
+            function showToast(message, type = 'success') {
+                const toast = document.createElement('div');
+                const isError = type === 'error';
+                toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-xs font-semibold text-white fade-in ${
+                    isError ? 'bg-rose-600 border-rose-400' : 'bg-slate-800 border-emerald-400/40'
+                }`;
+                toast.innerHTML = `
+                    <i data-lucide="${isError ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0 ${isError ? 'text-rose-200' : 'text-emerald-400'}"></i>
+                    <span class="leading-snug">${escapeHtml(message)}</span>
+                `;
+                els.toastContainer.appendChild(toast);
+                lucide.createIcons({ root: toast });
+
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(8px)';
+                    toast.style.transition = 'all 0.25s ease';
+                    setTimeout(() => toast.remove(), 250);
+                }, 2800);
+            }
+
+            // Dialog Konfirmasi Kustom (Pengganti confirm())
+            function openConfirmDialog(title, message, onConfirm) {
+                els.confirmTitle.textContent = title;
+                els.confirmMessage.textContent = message;
+                confirmCallback = onConfirm;
+                els.confirmModal.classList.remove('hidden');
+            }
+
+            function closeConfirmDialog() {
+                els.confirmModal.classList.add('hidden');
+                confirmCallback = null;
+            }
+
+            function escapeHtml(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            // Helper Toggle Show/Hide PIN
+            function setupPinToggle(inputEl, btnEl, iconEl) {
+                btnEl.addEventListener('click', () => {
+                    const isPassword = inputEl.type === 'password';
+                    inputEl.type = isPassword ? 'text' : 'password';
+                    iconEl.setAttribute('data-lucide', isPassword ? 'eye-off' : 'eye');
+                    lucide.createIcons({ root: btnEl });
+                });
+            }
+
+            function resetPinVisibility(inputEl, btnEl, iconEl) {
+                inputEl.type = 'password';
+                iconEl.setAttribute('data-lucide', 'eye');
+                lucide.createIcons({ root: btnEl });
+            }
+
+            // =========================================================
+            // RENDER TAMPILAN UTAMA (DASHBOARD)
+            // =========================================================
+            function renderDashboard() {
+                els.currentYear.textContent = appState.schoolYear || new Date().getFullYear();
+                els.displaySchoolName.textContent = appState.schoolName;
+                els.footerSchoolName.textContent = appState.schoolName;
+
+                // Subjudul Informasi di bawah Nama Sekolah
+                const subtitleText = (appState.schoolSubtitle || '').trim();
+                if (subtitleText) {
+                    els.displaySchoolSubtitle.textContent = subtitleText;
+                    els.displaySchoolSubtitle.classList.remove('hidden');
+                } else {
+                    els.displaySchoolSubtitle.classList.add('hidden');
+                }
+
+                // Kotak Catatan
+                const noteText = (appState.appInfo || '').trim();
+                if (noteText) {
+                    els.displayAppInfo.textContent = noteText;
+                    els.appNoteBox.classList.remove('hidden');
+                } else {
+                    els.appNoteBox.classList.add('hidden');
+                }
+
+                // Logo Sekolah dengan Fallback
+                if (appState.logoData) {
+                    els.displayLogo.src = appState.logoData;
+                    els.displayLogo.classList.remove('hidden');
+                    els.defaultLogoIcon.classList.add('hidden');
+                    els.displayLogo.onerror = () => {
+                        els.displayLogo.classList.add('hidden');
+                        els.defaultLogoIcon.classList.remove('hidden');
+                    };
+                } else {
+                    els.displayLogo.classList.add('hidden');
+                    els.defaultLogoIcon.classList.remove('hidden');
+                }
+
+                // Filter Menu berdasarkan pencarian
+                const q = searchQuery.toLowerCase().trim();
+                const filteredMenus = appState.menus.filter(item =>
+                    item.title.toLowerCase().includes(q) ||
+                    (item.subtitle && item.subtitle.toLowerCase().includes(q)) ||
+                    item.url.toLowerCase().includes(q)
+                );
+
+                els.menuCountBadge.textContent = `${filteredMenus.length}`;
+                els.menuGrid.innerHTML = '';
+
+                if (filteredMenus.length === 0) {
+                    els.emptyDashboardState.classList.remove('hidden');
+                    els.emptyDashboardState.classList.add('flex');
+                } else {
+                    els.emptyDashboardState.classList.add('hidden');
+                    els.emptyDashboardState.classList.remove('flex');
+
+                    filteredMenus.forEach((menu) => {
+                        const theme = COLOR_THEMES.find(c => c.id === menu.color) || COLOR_THEMES[0];
+                        const safeUrl = normalizeUrl(menu.url);
+
+                        const card = document.createElement('a');
+                        card.href = safeUrl;
+                        card.target = '_blank';
+                        card.rel = 'noopener noreferrer';
+                        card.className = `group relative flex flex-col justify-between p-3.5 rounded-3xl border transition-all duration-200 shadow-card hover:shadow-soft hover:-translate-y-0.5 active:scale-[0.98] ${theme.cardBg} ${theme.border}`;
+
+                        card.innerHTML = `
+                            <div class="flex items-start justify-between mb-3">
+                                <div class="w-11 h-11 rounded-2xl ${theme.iconBg} flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                                    <i data-lucide="${escapeHtml(menu.icon || 'link')}" class="w-5 h-5"></i>
+                                </div>
+                                <span class="w-6 h-6 rounded-full bg-white/90 text-slate-400 group-hover:text-violet-600 flex items-center justify-center shadow-2xs transition-colors">
+                                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                                </span>
+                            </div>
+
+                            <div class="min-w-0">
+                                <h3 class="font-display font-bold text-[13px] text-slate-800 group-hover:text-violet-700 transition-colors leading-snug line-clamp-2">
+                                    ${escapeHtml(menu.title)}
+                                </h3>
+                            </div>
+                        `;
+
+                        els.menuGrid.appendChild(card);
+                    });
+                }
+
+                lucide.createIcons();
+            }
+
+            // =========================================================
+            // RENDER PANEL ADMIN
+            // =========================================================
+            function renderAdminPanel() {
+                // Isi form identitas sekolah
+                els.schoolNameInput.value = appState.schoolName;
+                els.schoolSubtitleInput.value = appState.schoolSubtitle !== undefined ? appState.schoolSubtitle : DEFAULT_DATA.schoolSubtitle;
+                els.schoolYearInput.value = appState.schoolYear || DEFAULT_DATA.schoolYear;
+                els.appInfoInput.value = appState.appInfo || '';
+                els.logoUrlInput.value = appState.logoData.startsWith('http') ? appState.logoData : '';
+                updateAdminLogoPreview(appState.logoData);
+                resetPinVisibility(els.newPinInput, els.toggleNewPinVisibilityBtn, els.toggleNewPinIcon);
+
+                // Render daftar menu
+                els.adminMenuList.innerHTML = '';
+
+                if (appState.menus.length === 0) {
+                    els.emptyAdminListState.classList.remove('hidden');
+                } else {
+                    els.emptyAdminListState.classList.add('hidden');
+
+                    appState.menus.forEach((menu, index) => {
+                        const theme = COLOR_THEMES.find(c => c.id === menu.color) || COLOR_THEMES[0];
+                        const row = document.createElement('div');
+                        row.className = 'flex items-center gap-2.5 p-2.5 rounded-2xl bg-slate-50/90 border border-slate-200/70 hover:border-violet-200 transition-all';
+
+                        row.innerHTML = `
+                            <div class="w-10 h-10 rounded-xl ${theme.iconBg} flex items-center justify-center shrink-0 shadow-2xs">
+                                <i data-lucide="${escapeHtml(menu.icon || 'link')}" class="w-4 h-4"></i>
+                            </div>
+
+                            <div class="min-w-0 flex-1">
+                                <h4 class="font-display font-bold text-xs text-slate-800 truncate">${escapeHtml(menu.title)}</h4>
+                            </div>
+
+                            <div class="flex items-center gap-1 shrink-0">
+                                <!-- Urutkan Atas/Bawah -->
+                                <button type="button" data-action="up" data-index="${index}" ${index === 0 ? 'disabled' : ''}
+                                    class="p-1.5 rounded-lg text-slate-400 hover:text-violet-600 hover:bg-violet-50 disabled:opacity-30 transition-colors" title="Geser Naik">
+                                    <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button type="button" data-action="down" data-index="${index}" ${index === appState.menus.length - 1 ? 'disabled' : ''}
+                                    class="p-1.5 rounded-lg text-slate-400 hover:text-violet-600 hover:bg-violet-50 disabled:opacity-30 transition-colors" title="Geser Turun">
+                                    <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                                </button>
+
+                                <!-- Edit Menu -->
+                                <button type="button" data-action="edit" data-id="${menu.id}"
+                                    class="p-1.5 rounded-lg text-sky-600 hover:bg-sky-50 transition-colors" title="Ubah Menu">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+
+                                <!-- Hapus Menu -->
+                                <button type="button" data-action="delete" data-id="${menu.id}"
+                                    class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition-colors" title="Hapus Menu">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        `;
+
+                        els.adminMenuList.appendChild(row);
+                    });
+                }
+
+                lucide.createIcons();
+            }
+
+            function updateAdminLogoPreview(src) {
+                if (src) {
+                    els.adminLogoPreview.src = src;
+                    els.adminLogoPreview.classList.remove('hidden');
+                    els.adminLogoPlaceholder.classList.add('hidden');
+                    els.adminLogoPreview.onerror = () => {
+                        els.adminLogoPreview.classList.add('hidden');
+                        els.adminLogoPlaceholder.classList.remove('hidden');
+                    };
+                } else {
+                    els.adminLogoPreview.classList.add('hidden');
+                    els.adminLogoPlaceholder.classList.remove('hidden');
+                }
+            }
+
+            // =========================================================
+            // RENDER PEMILIH WARNA & IKON PADA MODAL TAMBAH/EDIT MENU
+            // =========================================================
+            function renderColorAndIconPickers() {
+                // Warna
+                els.colorPickerGroup.innerHTML = '';
+                COLOR_THEMES.forEach(theme => {
+                    const isSelected = selectedColor === theme.id;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `flex flex-col items-center gap-1 p-2 rounded-xl border text-[10px] font-semibold transition-all ${
+                        isSelected
+                            ? 'border-violet-600 bg-violet-50/70 text-violet-700 ring-2 ring-violet-200'
+                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    }`;
+                    btn.innerHTML = `
+                        <span class="w-4 h-4 rounded-full ${theme.swatch} shadow-2xs"></span>
+                        <span>${theme.label}</span>
+                    `;
+                    btn.addEventListener('click', () => {
+                        selectedColor = theme.id;
+                        renderColorAndIconPickers();
+                    });
+                    els.colorPickerGroup.appendChild(btn);
+                });
+
+                // Ikon
+                els.iconPickerGroup.innerHTML = '';
+                AVAILABLE_ICONS.forEach(iconName => {
+                    const isSelected = selectedIcon === iconName;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `p-2 rounded-xl flex items-center justify-center transition-all ${
+                        isSelected
+                            ? 'bg-violet-600 text-white shadow-sm scale-105'
+                            : 'bg-white text-slate-600 hover:bg-violet-50 hover:text-violet-600 border border-slate-100'
+                    }`;
+                    btn.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4"></i>`;
+                    btn.addEventListener('click', () => {
+                        selectedIcon = iconName;
+                        renderColorAndIconPickers();
+                    });
+                    els.iconPickerGroup.appendChild(btn);
+                });
+
+                lucide.createIcons();
+            }
+
+            function openMenuModal(menuToEdit = null) {
+                if (menuToEdit) {
+                    els.menuModalTitle.textContent = 'Ubah Menu Tautan';
+                    els.editMenuId.value = menuToEdit.id;
+                    els.menuTitleInput.value = menuToEdit.title;
+                    els.menuUrlInput.value = menuToEdit.url;
+                    els.menuSubtitleInput.value = menuToEdit.subtitle || '';
+                    selectedColor = menuToEdit.color || 'violet';
+                    selectedIcon = menuToEdit.icon || 'book-open';
+                } else {
+                    els.menuModalTitle.textContent = 'Tambah Menu Baru';
+                    els.editMenuId.value = '';
+                    els.menuItemForm.reset();
+                    selectedColor = COLOR_THEMES[appState.menus.length % COLOR_THEMES.length].id;
+                    selectedIcon = AVAILABLE_ICONS[appState.menus.length % AVAILABLE_ICONS.length];
+                }
+
+                renderColorAndIconPickers();
+                els.menuFormModal.classList.remove('hidden');
+                setTimeout(() => els.menuTitleInput.focus(), 100);
+            }
+
+            function closeMenuModal() {
+                els.menuFormModal.classList.add('hidden');
+            }
+
+            // =========================================================
+            // EVENT LISTENERS
+            // =========================================================
+
+            // Toggle Show/Hide PIN pada Modal PIN dan Panel Admin
+            setupPinToggle(els.pinInput, els.togglePinModalVisibilityBtn, els.togglePinModalIcon);
+            setupPinToggle(els.newPinInput, els.toggleNewPinVisibilityBtn, els.toggleNewPinIcon);
+
+            // 1. Pencarian di Dashboard Utama
+            els.searchMenuInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                els.clearSearchBtn.classList.toggle('hidden', !searchQuery);
+                renderDashboard();
+            });
+
+            els.clearSearchBtn.addEventListener('click', () => {
+                searchQuery = '';
+                els.searchMenuInput.value = '';
+                els.clearSearchBtn.classList.add('hidden');
+                renderDashboard();
+            });
+
+            // 2. Buka Modal PIN saat simbol pensil diklik
+            els.openAdminBtn.addEventListener('click', () => {
+                els.pinInput.value = '';
+                resetPinVisibility(els.pinInput, els.togglePinModalVisibilityBtn, els.togglePinModalIcon);
+                els.pinErrorText.classList.add('hidden');
+                els.pinModal.classList.remove('hidden');
+                setTimeout(() => els.pinInput.focus(), 100);
+            });
+
+            els.closePinModalBtn.addEventListener('click', () => {
+                els.pinModal.classList.add('hidden');
+            });
+
+            els.cancelPinBtn.addEventListener('click', () => {
+                els.pinModal.classList.add('hidden');
+            });
+
+            function enterAdminMode() {
+                els.pinModal.classList.add('hidden');
+                renderAdminPanel();
+                els.adminView.classList.remove('hidden');
+            }
+
+            els.pinForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (els.pinInput.value === appState.adminPin) {
+                    enterAdminMode();
+                } else {
+                    els.pinErrorText.classList.remove('hidden');
+                    els.pinInput.select();
+                }
+            });
+
+            // Kembali ke Dashboard
+            els.backToDashboardBtn.addEventListener('click', () => {
+                els.adminView.classList.add('hidden');
+                renderDashboard();
+            });
+
+            // 3. Unggah Logo Sekolah via FileReader -> Base64
+            els.logoFileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                if (file.size > 1.5 * 1024 * 1024) {
+                    showToast('Ukuran gambar maksimal 1.5 MB agar penyimpanan tetap ringan.', 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const base64 = event.target.result;
+                    els.logoUrlInput.value = '';
+                    els.adminLogoPreview.dataset.tempLogo = base64;
+                    updateAdminLogoPreview(base64);
+                    showToast('Pratinjau logo diperbarui. Klik Simpan Pengaturan.');
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // Input Logo via URL
+            els.logoUrlInput.addEventListener('input', (e) => {
+                const url = e.target.value.trim();
+                delete els.adminLogoPreview.dataset.tempLogo;
+                updateAdminLogoPreview(url);
+            });
+
+            // Hapus Logo
+            els.removeLogoBtn.addEventListener('click', () => {
+                els.logoFileInput.value = '';
+                els.logoUrlInput.value = '';
+                els.adminLogoPreview.dataset.tempLogo = '';
+                updateAdminLogoPreview('');
+                showToast('Logo dihapus dari pratinjau.');
+            });
+
+            // Simpan Identitas Sekolah
+            els.identityForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = els.schoolNameInput.value.trim();
+                const subtitle = els.schoolSubtitleInput.value.trim();
+                const year = els.schoolYearInput.value.trim();
+                const info = els.appInfoInput.value.trim();
+
+                if (!name) {
+                    showToast('Nama sekolah wajib diisi.', 'error');
+                    return;
+                }
+
+                // Tentukan logo yang disimpan
+                if (els.adminLogoPreview.dataset.tempLogo !== undefined) {
+                    appState.logoData = els.adminLogoPreview.dataset.tempLogo;
+                    delete els.adminLogoPreview.dataset.tempLogo;
+                } else if (els.logoUrlInput.value.trim()) {
+                    appState.logoData = els.logoUrlInput.value.trim();
+                }
+
+                appState.schoolName = name;
+                appState.schoolSubtitle = subtitle;
+                appState.schoolYear = year || String(new Date().getFullYear());
+                appState.appInfo = info;
+
+                saveState();
+                renderDashboard();
+                showToast('Identitas berhasil disimpan!');
+            });
+
+            // 4. Tambah / Edit / Hapus / Urutkan Menu
+            els.openAddMenuModalBtn.addEventListener('click', () => openMenuModal(null));
+            els.addMenuInlineBtn.addEventListener('click', () => openMenuModal(null));
+            els.closeMenuModalBtn.addEventListener('click', closeMenuModal);
+            els.cancelMenuModalBtn.addEventListener('click', closeMenuModal);
+
+            els.menuItemForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = els.editMenuId.value;
+                const title = els.menuTitleInput.value.trim();
+                const rawUrl = els.menuUrlInput.value.trim();
+                const subtitle = els.menuSubtitleInput.value.trim();
+
+                if (!title || !rawUrl) {
+                    showToast('Nama menu dan link URL wajib diisi.', 'error');
+                    return;
+                }
+
+                const normalizedUrl = normalizeUrl(rawUrl);
+
+                if (id) {
+                    // Edit menu yang ada
+                    const idx = appState.menus.findIndex(m => m.id === id);
+                    if (idx !== -1) {
+                        appState.menus[idx] = {
+                            ...appState.menus[idx],
+                            title,
+                            subtitle,
+                            url: normalizedUrl,
+                            color: selectedColor,
+                            icon: selectedIcon
+                        };
+                        showToast('Menu berhasil diperbarui!');
+                    }
+                } else {
+                    // Tambah menu baru
+                    const newMenu = {
+                        id: 'menu-' + Date.now(),
+                        title,
+                        subtitle,
+                        url: normalizedUrl,
+                        color: selectedColor,
+                        icon: selectedIcon
+                    };
+                    appState.menus.push(newMenu);
+                    showToast('Menu baru berhasil ditambahkan!');
+                }
+
+                saveState();
+                renderAdminPanel();
+                renderDashboard();
+                closeMenuModal();
+            });
+
+            // Delegasi Aksi pada Daftar Menu Admin (Naik, Turun, Edit, Hapus)
+            els.adminMenuList.addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-action]');
+                if (!btn) return;
+
+                const action = btn.dataset.action;
+                if (action === 'up') {
+                    const idx = Number(btn.dataset.index);
+                    if (idx > 0) {
+                        [appState.menus[idx - 1], appState.menus[idx]] = [appState.menus[idx], appState.menus[idx - 1]];
+                        saveState();
+                        renderAdminPanel();
+                        renderDashboard();
+                    }
+                } else if (action === 'down') {
+                    const idx = Number(btn.dataset.index);
+                    if (idx < appState.menus.length - 1) {
+                        [appState.menus[idx + 1], appState.menus[idx]] = [appState.menus[idx], appState.menus[idx + 1]];
+                        saveState();
+                        renderAdminPanel();
+                        renderDashboard();
+                    }
+                } else if (action === 'edit') {
+                    const menu = appState.menus.find(m => m.id === btn.dataset.id);
+                    if (menu) openMenuModal(menu);
+                } else if (action === 'delete') {
+                    const menu = appState.menus.find(m => m.id === btn.dataset.id);
+                    if (!menu) return;
+                    openConfirmDialog(
+                        'Hapus Menu Tautan?',
+                        `Menu "${menu.title}" akan dihapus dari dashboard utama.`,
+                        () => {
+                            appState.menus = appState.menus.filter(m => m.id !== menu.id);
+                            saveState();
+                            renderAdminPanel();
+                            renderDashboard();
+                            showToast('Menu berhasil dihapus.');
+                        }
+                    );
+                }
+            });
+
+            // 5. Ubah PIN Admin
+            els.savePinBtn.addEventListener('click', () => {
+                const newPin = els.newPinInput.value.trim();
+                if (newPin.length < 4) {
+                    showToast('PIN minimal harus 4 digit angka.', 'error');
+                    return;
+                }
+                appState.adminPin = newPin;
+                els.newPinInput.value = '';
+                resetPinVisibility(els.newPinInput, els.toggleNewPinVisibilityBtn, els.toggleNewPinIcon);
+                saveState();
+                showToast('PIN Admin berhasil diperbarui!');
+            });
+
+            // 6. Ekspor & Impor JSON
+            els.exportJsonBtn.addEventListener('click', () => {
+                try {
+                    const dataStr = JSON.stringify(appState, null, 2);
+                    const blob = new Blob([dataStr], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    const safeName = appState.schoolName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                    a.href = url;
+                    a.download = `backup-portal-${safeName || 'sekolah'}.json`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(url);
+                    showToast('File cadangan JSON berhasil diunduh!');
+                } catch (err) {
+                    showToast('Gagal mengekspor data JSON.', 'error');
+                }
+            });
+
+            els.importJsonInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const imported = JSON.parse(event.target.result);
+                        if (!imported || typeof imported !== 'object' || !Array.isArray(imported.menus)) {
+                            throw new Error('Format JSON tidak valid');
+                        }
+                        appState = {
+                            schoolName: imported.schoolName || DEFAULT_DATA.schoolName,
+                            schoolSubtitle: imported.schoolSubtitle !== undefined ? imported.schoolSubtitle : DEFAULT_DATA.schoolSubtitle,
+                            schoolYear: imported.schoolYear || DEFAULT_DATA.schoolYear,
+                            logoData: imported.logoData || '',
+                            appInfo: imported.appInfo !== undefined ? imported.appInfo : DEFAULT_DATA.appInfo,
+                            adminPin: imported.adminPin || '1234',
+                            menus: imported.menus
+                        };
+                        saveState();
+                        renderAdminPanel();
+                        renderDashboard();
+                        showToast('Data portal berhasil dipulihkan dari JSON!');
+                    } catch (err) {
+                        showToast('File JSON tidak valid atau rusak.', 'error');
+                    } finally {
+                        els.importJsonInput.value = '';
+                    }
+                };
+                reader.readAsText(file);
+            });
+
+            // 7. Reset ke Pengaturan Awal
+            els.resetDefaultBtn.addEventListener('click', () => {
+                openConfirmDialog(
+                    'Reset Pengaturan Awal?',
+                    'Semua perubahan identitas dan daftar menu akan dikembalikan ke data contoh bawaan.',
+                    () => {
+                        appState = structuredClone(DEFAULT_DATA);
+                        saveState();
+                        renderAdminPanel();
+                        renderDashboard();
+                        showToast('Aplikasi telah dikembalikan ke pengaturan awal.');
+                    }
+                );
+            });
+
+            // Modal Konfirmasi Handlers
+            els.confirmCancelBtn.addEventListener('click', closeConfirmDialog);
+            els.confirmOkBtn.addEventListener('click', () => {
+                if (typeof confirmCallback === 'function') confirmCallback();
+                closeConfirmDialog();
+            });
+
+            // Inisialisasi Awal
+            renderDashboard();
+        })();
+    </script>
+</body>
+</html>
